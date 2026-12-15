@@ -1,0 +1,9 @@
+{
+  "name": "harbor-inventory",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Harbor Parcel inventory service",
+  "type": "commonjs",
+  "scripts": { "start": "node server.js" },
+  "engines": { "node": ">=20" }
+}

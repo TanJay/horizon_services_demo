@@ -1,0 +1,32 @@
+# Harbor Parcel: the four services and the database they share.
+services:
+  web-shop:
+    build: ./services/web-shop
+    ports: ["8080:8080"]
+    environment:
+      ORDERS_URL: http://orders:8080
+    depends_on: [orders]
+
+  orders:
+    build: ./services/orders
+    environment:
+      DATABASE_URL: postgres://harbor:harbor@postgres:5432/harbor
+      INVENTORY_URL: http://inventory:8080
+      NOTIFICATIONS_URL: http://notifications:8080
+    depends_on: [postgres, inventory, notifications]
+
+  inventory:
+    build: ./services/inventory
+    environment:
+      DATABASE_URL: postgres://harbor:harbor@postgres:5432/harbor
+    depends_on: [postgres]
+
+  notifications:
+    build: ./services/notifications
+
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: harbor
+      POSTGRES_PASSWORD: harbor
+      POSTGRES_DB: harbor
