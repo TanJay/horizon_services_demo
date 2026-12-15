@@ -16,21 +16,24 @@ flowchart LR
   orders[orders]
   web-shop[web-shop]
   postgres[(postgres)]
+  redis[(redis)]
   inventory --> postgres
-  orders -->|HTTP| inventory
+  inventory --> redis
+  orders -.->|order.placed| inventory
   orders -->|HTTP| notifications
   orders --> postgres
+  orders --> redis
   web-shop -->|HTTP| orders
 ```
 
 | Service | Endpoints | Calls | Events sent | Events received | Stores |
 | --- | --- | --- | --- | --- | --- |
-| inventory | `GET /health`<br>`GET /stock/:sku`<br>`POST /reservations` | none | none | none | `postgres` |
+| inventory | `GET /health`<br>`GET /stock/:sku` | none | none | `order.placed` | `postgres`<br>`redis` |
 | notifications | `GET /health`<br>`POST /notify` | none | none | none | none |
-| orders | `GET /health`<br>`GET /orders/:id`<br>`POST /orders` | `inventory`<br>`notifications` | none | none | `postgres` |
+| orders | `GET /health`<br>`GET /orders/:id`<br>`POST /orders` | `notifications` | `order.placed` | none | `postgres`<br>`redis` |
 | web-shop | `GET /health`<br>`GET /products`<br>`POST /checkout` | `orders` | none | none | none |
 
-<!-- horizon:graph {"edges":[{"from":"inventory","kind":"store","label":"","to":"postgres"},{"from":"orders","kind":"http","label":"","to":"inventory"},{"from":"orders","kind":"http","label":"","to":"notifications"},{"from":"orders","kind":"store","label":"","to":"postgres"},{"from":"web-shop","kind":"http","label":"","to":"orders"}],"services":[{"name":"inventory","routes":["GET /health","GET /stock/:sku","POST /reservations"]},{"name":"notifications","routes":["GET /health","POST /notify"]},{"name":"orders","routes":["GET /health","GET /orders/:id","POST /orders"]},{"name":"web-shop","routes":["GET /health","GET /products","POST /checkout"]}],"stores":[{"image":"postgres:16-alpine","name":"postgres"}]} -->
+<!-- horizon:graph {"edges":[{"from":"inventory","kind":"store","label":"","to":"postgres"},{"from":"inventory","kind":"store","label":"","to":"redis"},{"from":"orders","kind":"event","label":"order.placed","to":"inventory"},{"from":"orders","kind":"http","label":"","to":"notifications"},{"from":"orders","kind":"store","label":"","to":"postgres"},{"from":"orders","kind":"store","label":"","to":"redis"},{"from":"web-shop","kind":"http","label":"","to":"orders"}],"services":[{"name":"inventory","routes":["GET /health","GET /stock/:sku"]},{"name":"notifications","routes":["GET /health","POST /notify"]},{"name":"orders","routes":["GET /health","GET /orders/:id","POST /orders"]},{"name":"web-shop","routes":["GET /health","GET /products","POST /checkout"]}],"stores":[{"image":"postgres:16-alpine","name":"postgres"},{"image":"redis:7-alpine","name":"redis"}]} -->
 <!-- horizon:architecture:end -->
 
 ## How an order flows
