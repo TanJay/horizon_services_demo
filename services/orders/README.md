@@ -8,5 +8,6 @@ Takes an order, makes sure the stock is there, stores the order and has the cust
 | `GET /orders/:id` | One order |
 | `GET /health` | Liveness check |
 
-Configuration: `DATABASE_URL` for Postgres, `INVENTORY_URL` to reserve stock and wait for the answer,
-`NOTIFICATIONS_URL` for the confirmation email.
+Placing an order publishes the event `order.placed` on the Redis queue, and the order is accepted
+straight away. Configuration: `DATABASE_URL` for Postgres, `REDIS_URL` for the event queue,
+`NOTIFICATIONS_URL` for the email that the order was received.

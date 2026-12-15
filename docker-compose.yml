@@ -1,4 +1,4 @@
-# Harbor Parcel: the four services and the database they share.
+# Harbor Parcel: the four services, the database they share and the event queue.
 services:
   web-shop:
     build: ./services/web-shop
@@ -11,15 +11,16 @@ services:
     build: ./services/orders
     environment:
       DATABASE_URL: postgres://harbor:harbor@postgres:5432/harbor
-      INVENTORY_URL: http://inventory:8080
+      REDIS_URL: redis://redis:6379
       NOTIFICATIONS_URL: http://notifications:8080
-    depends_on: [postgres, inventory, notifications]
+    depends_on: [postgres, redis, notifications]
 
   inventory:
     build: ./services/inventory
     environment:
       DATABASE_URL: postgres://harbor:harbor@postgres:5432/harbor
-    depends_on: [postgres]
+      REDIS_URL: redis://redis:6379
+    depends_on: [postgres, redis]
 
   notifications:
     build: ./services/notifications
@@ -30,3 +31,6 @@ services:
       POSTGRES_USER: harbor
       POSTGRES_PASSWORD: harbor
       POSTGRES_DB: harbor
+
+  redis:
+    image: redis:7-alpine

@@ -3,6 +3,7 @@ const { serve, HttpError } = require("./http");
 
 const templates = {
   "order-confirmed": (m) => `Your Harbor Parcel order ${m.orderId} is confirmed.`,
+  "order-received": (m) => `We have your Harbor Parcel order ${m.orderId} and are packing it now.`,
 };
 
 serve({

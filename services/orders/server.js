@@ -1,8 +1,8 @@
-// orders: accepts an order, reserves the stock for it, stores it and has the customer told.
+// orders: accepts an order, stores it, asks for the stock through the queue and has the customer told.
 const { serve, callJson, HttpError } = require("./http");
 const db = require("./db");
+const bus = require("./bus");
 
-const INVENTORY = process.env.INVENTORY_URL || "http://localhost:8082";
 const NOTIFICATIONS = process.env.NOTIFICATIONS_URL || "http://localhost:8083";
 
 async function placeOrder({ body }) {
@@ -10,16 +10,16 @@ async function placeOrder({ body }) {
     throw new HttpError(400, "an order needs at least one item");
   }
   const id = db.nextId("ord");
+  const order = db.insert("orders", { id, customer: body.customer, items: body.items, status: "placed" });
 
-  // Reserve the stock first and wait for the answer: if inventory says no, there is no order.
-  await callJson(INVENTORY, "/reservations", { method: "POST", body: { orderId: id, items: body.items } });
+  // Stock is reserved from the queue: the order is accepted now and inventory catches up.
+  await bus.publish("order.placed", { orderId: id, items: body.items });
 
-  const order = db.insert("orders", { id, customer: body.customer, items: body.items, status: "confirmed" });
   await callJson(NOTIFICATIONS, "/notify", {
     method: "POST",
-    body: { to: body.customer, template: "order-confirmed", orderId: id },
+    body: { to: body.customer, template: "order-received", orderId: id },
   });
-  return [201, order];
+  return [202, order];
 }
 
 serve({

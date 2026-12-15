@@ -9,7 +9,7 @@ Horizon reads to keep the architecture diagram and its documentation in step wit
 - `services/orders/`: takes an order, stores it and has the customer told
 - `services/inventory/`: stock levels and stock reservations
 - `services/notifications/`: order emails
-- `docker-compose.yml`: the services and the Postgres database they use
+- `docker-compose.yml`: the services, the Postgres database they use and the Redis event queue
 - `docs/architecture.md`: the architecture diagram and how an order flows
 
 Each service is plain JavaScript on `node:http` with no packages, so the code reads top to bottom.
